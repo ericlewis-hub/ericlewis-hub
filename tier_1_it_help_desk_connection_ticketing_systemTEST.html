@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tier 1 IT Help Desk — Connection Ticketing System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- TOP HEADER BAR                                                      -->
+    <!-- =================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Tier 1 IT Help Desk</h1>
+                    <p class="text-[11px] text-slate-500 hidden sm:block truncate">ISP &amp; Connection Support Ticketing System</p>
+                </div>
+            </div>
+
+            <!-- Live Status Counters -->
+            <div class="hidden md:flex items-center gap-2">
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200/70">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                    <span class="text-xs font-medium text-blue-700">Open:</span>
+                    <span id="countOpen" class="text-xs font-bold text-blue-900">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200/70">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    <span class="text-xs font-medium text-indigo-700">In Progress:</span>
+                    <span id="countInProgress" class="text-xs font-bold text-indigo-900">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200/70">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span class="text-xs font-medium text-rose-700">Escalated:</span>
+                    <span id="countEscalated" class="text-xs font-bold text-rose-900">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/70">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="text-xs font-medium text-emerald-700">Resolved:</span>
+                    <span id="countResolved" class="text-xs font-bold text-emerald-900">0</span>
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btnResetDemo" type="button"
+                    class="px-3 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors">
+                    Reset Demo Data
+                </button>
+                <button id="btnNewTicket" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors shadow-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>New Ticket</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Status Counters -->
+        <div class="md:hidden px-4 pb-2.5 flex items-center gap-2 overflow-x-auto text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold whitespace-nowrap">Open: <strong id="countOpenMob">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold whitespace-nowrap">In Progress: <strong id="countInProgressMob">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold whitespace-nowrap">Escalated: <strong id="countEscalatedMob">0</strong></span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold whitespace-nowrap">Resolved: <strong id="countResolvedMob">0</strong></span>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SPLIT-PANE WORKSPACE                                                -->
+    <!-- =================================================================== -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- =============================================================== -->
+        <!-- LEFT PANE: TICKET QUEUE                                         -->
+        <!-- =============================================================== -->
+        <aside class="lg:col-span-4 xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col overflow-hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)]">
+            <!-- Queue Header & Filters -->
+            <div class="p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/60">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Ticket Queue</h2>
+                    <span id="queueCountLabel" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">0 tickets</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input id="searchInput" type="text" placeholder="Search ID, customer, acct #, issue, diagnosis..."
+                        class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                </div>
+
+                <!-- Filter Dropdowns -->
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="filterStatus" aria-label="Filter by Status"
+                        class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                        <option value="All">Status: All</option>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Waiting on Customer">Waiting on Customer</option>
+                        <option value="Escalated / Dispatch">Escalated / Dispatch</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                    <select id="filterPriority" aria-label="Filter by Priority"
+                        class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                        <option value="All">Priority: All</option>
+                        <option value="Urgent">Urgent</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Scrollable Ticket Card List -->
+            <div id="ticketList" class="divide-y divide-slate-100 overflow-y-auto flex-1">
+                <!-- Ticket cards rendered here -->
+            </div>
+
+            <!-- Empty Queue State -->
+            <div id="emptyQueueState" class="hidden p-8 text-center">
+                <p class="text-sm font-semibold text-slate-700">No matching tickets</p>
+                <p class="text-xs text-slate-400 mt-1">Try adjusting your search or filters.</p>
+            </div>
+        </aside>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT PANE: ACTIVE TICKET WORKSPACE                             -->
+        <!-- =============================================================== -->
+        <section class="lg:col-span-8 xl:col-span-8 space-y-4">
+            <!-- Empty Workspace Fallback -->
+            <div id="workspaceEmpty" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-500 mx-auto flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <h2 class="text-base font-bold text-slate-800">No Ticket Selected</h2>
+                <p class="text-xs text-slate-500 mt-1">Select a ticket from the queue on the left or click <strong>+ New Ticket</strong> to get started.</p>
+            </div>
+
+            <!-- Active Ticket Card -->
+            <div id="workspaceContent" class="space-y-4">
+
+                <!-- 1. Ticket Header & Customer Info -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <!-- Top Header Strip -->
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="wsTicketId" class="px-2.5 py-1 text-xs font-bold font-mono bg-indigo-600 text-white rounded-lg">TKT-101</span>
+                            <span id="wsCreatedAt" class="text-xs text-slate-500">Created just now</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="wsStatus" aria-label="Ticket Status"
+                                class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                                <option value="Open">Open</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Waiting on Customer">Waiting on Customer</option>
+                                <option value="Escalated / Dispatch">Escalated / Dispatch</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                            <select id="wsPriority" aria-label="Ticket Priority"
+                                class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer">
+                                <option value="Low">Priority: Low</option>
+                                <option value="Medium">Priority: Medium</option>
+                                <option value="High">Priority: High</option>
+                                <option value="Urgent">Priority: Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Customer Profile Grid -->
+                    <div class="p-5 space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5 text-xs">
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Customer Name</p>
+                                <p id="wsCustomerName" class="mt-0.5 font-bold text-slate-900 text-sm">—</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Account #</p>
+                                <p id="wsAccountNum" class="mt-0.5 font-mono font-semibold text-slate-800">—</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Callback Phone</p>
+                                <p id="wsPhone" class="mt-0.5 font-semibold text-indigo-600">—</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Service Type</p>
+                                <p id="wsServiceType" class="mt-0.5 font-semibold text-slate-800">—</p>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Equipment</p>
+                                <p id="wsEquipment" class="mt-0.5 font-medium text-slate-700">—</p>
+                            </div>
+                        </div>
+
+                        <!-- Problem Description -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Customer Problem Description</p>
+                            <p id="wsDescription" class="text-xs sm:text-sm text-slate-700 leading-relaxed">—</p>
+                        </div>
+
+                        <!-- Quick Action Buttons -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="btnQuickInProgress" type="button"
+                                    class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-colors">
+                                    Mark In Progress
+                                </button>
+                                <button id="btnQuickResolved" type="button"
+                                    class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors">
+                                    Mark Resolved
+                                </button>
+                                <button id="btnQuickEscalate" type="button"
+                                    class="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors">
+                                    Escalate / Dispatch
+                                </button>
+                            </div>
+                            <button id="btnDeleteTicket" type="button"
+                                class="px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
+                                Delete Ticket
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Troubleshooting & Diagnosis Dropdowns (Centerpiece) -->
+                <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-xs p-5 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">Connection Troubleshooting &amp; Diagnosis</h2>
+                            <p class="text-xs text-slate-500">Select the customer's connection issue, confirmed diagnosis, and fix applied — changes auto-save immediately.</p>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Auto-Saved
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Connection Issue (Symptom) Dropdown -->
+                        <div>
+                            <label for="wsIssue" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                1. Connection Issue (Symptom)
+                            </label>
+                            <select id="wsIssue"
+                                class="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white cursor-pointer">
+                                <option value="No Internet Connection (Completely Offline)">No Internet Connection (Completely Offline)</option>
+                                <option value="Slow Internet Speeds / Buffering">Slow Internet Speeds / Buffering</option>
+                                <option value="Intermittent Drops / Disconnecting">Intermittent Drops / Disconnecting</option>
+                                <option value="Wi-Fi Connected – No Internet Access">Wi-Fi Connected – No Internet Access</option>
+                                <option value="Cannot See Wi-Fi Network / Password Issue">Cannot See Wi-Fi Network / Password Issue</option>
+                                <option value="Modem / ONT Red or Flashing Light">Modem / ONT Red or Flashing Light</option>
+                                <option value="Websites Not Loading (DNS / Partial Access)">Websites Not Loading (DNS / Partial Access)</option>
+                                <option value="High Latency / Packet Loss">High Latency / Packet Loss</option>
+                                <option value="VoIP / Home Phone No Dial Tone">VoIP / Home Phone No Dial Tone</option>
+                            </select>
+                        </div>
+
+                        <!-- Diagnosis Dropdown (Grouped) -->
+                        <div>
+                            <label for="wsDiagnosis" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                2. Diagnosis (Common Connection Issues)
+                            </label>
+                            <select id="wsDiagnosis"
+                                class="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white cursor-pointer">
+                                <option value="">-- Select Diagnosis --</option>
+                                <optgroup label="Physical &amp; Cabling">
+                                    <option value="Unplugged or Loose Power Cord">Unplugged or Loose Power Cord</option>
+                                    <option value="Loose / Unplugged Ethernet, Coax, or Fiber Cable">Loose / Unplugged Ethernet, Coax, or Fiber Cable</option>
+                                    <option value="Ethernet Plugged into Wrong Port (LAN instead of WAN)">Ethernet Plugged into Wrong Port (LAN instead of WAN)</option>
+                                    <option value="Damaged / Faulty Ethernet Cable or Power Supply">Damaged / Faulty Ethernet Cable or Power Supply</option>
+                                </optgroup>
+                                <optgroup label="Modem / ONT &amp; Line">
+                                    <option value="Modem / ONT Frozen – Needs Power Cycle">Modem / ONT Frozen – Needs Power Cycle</option>
+                                    <option value="Fiber Optical Loss (Red LOS / Cut or Bent Fiber)">Fiber Optical Loss (Red LOS / Cut or Bent Fiber)</option>
+                                    <option value="Poor Line Signal / High Noise Levels">Poor Line Signal / High Noise Levels</option>
+                                    <option value="Faulty Modem / ONT Hardware">Faulty Modem / ONT Hardware</option>
+                                </optgroup>
+                                <optgroup label="Router &amp; Wi-Fi">
+                                    <option value="Router Hung / Needs Reboot">Router Hung / Needs Reboot</option>
+                                    <option value="Weak Wi-Fi Signal / Distance or 2.4GHz Interference">Weak Wi-Fi Signal / Distance or 2.4GHz Interference</option>
+                                    <option value="Router Misconfigured / Double NAT / Needs Reset">Router Misconfigured / Double NAT / Needs Reset</option>
+                                    <option value="Wrong Wi-Fi Password or Hidden SSID">Wrong Wi-Fi Password or Hidden SSID</option>
+                                    <option value="Single Customer Device Issue (Other Devices Online)">Single Customer Device Issue (Other Devices Online)</option>
+                                </optgroup>
+                                <optgroup label="Network, DNS &amp; Account">
+                                    <option value="Expired DHCP Lease / IP Address Conflict">Expired DHCP Lease / IP Address Conflict</option>
+                                    <option value="DNS Resolution Failure">DNS Resolution Failure</option>
+                                    <option value="Confirmed Area / Neighborhood Outage">Confirmed Area / Neighborhood Outage</option>
+                                    <option value="Account Provisioning / Speed Profile / Billing Hold">Account Provisioning / Speed Profile / Billing Hold</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Recommended Next Step Banner -->
+                    <div id="recommendedTipBanner" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-3.5 flex items-start gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Recommended Next Step</p>
+                            <p id="recommendedTipText" class="text-xs sm:text-sm text-indigo-950 mt-0.5 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Fix / Resolution Applied Dropdown -->
+                    <div>
+                        <label for="wsResolution" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            3. Fix / Resolution Applied
+                        </label>
+                        <select id="wsResolution"
+                            class="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white cursor-pointer">
+                            <option value="">-- Select Fix / Action Taken --</option>
+                            <option value="Power Cycled Modem/ONT &amp; Router – Restored">Power Cycled Modem/ONT &amp; Router – Restored</option>
+                            <option value="Re-seated Cables / Moved Ethernet to WAN Port – Restored">Re-seated Cables / Moved Ethernet to WAN Port – Restored</option>
+                            <option value="Replaced Faulty Ethernet Cable – Restored">Replaced Faulty Ethernet Cable – Restored</option>
+                            <option value="Refreshed DHCP Lease / Sent Remote Reboot – Restored">Refreshed DHCP Lease / Sent Remote Reboot – Restored</option>
+                            <option value="Switched to 5GHz / Changed Wi-Fi Channel – Restored">Switched to 5GHz / Changed Wi-Fi Channel – Restored</option>
+                            <option value="Reset Wi-Fi Credentials / Reconnected Device">Reset Wi-Fi Credentials / Reconnected Device</option>
+                            <option value="Updated DNS Settings (8.8.8.8 / 1.1.1.1) – Restored">Updated DNS Settings (8.8.8.8 / 1.1.1.1) – Restored</option>
+                            <option value="Factory Reset &amp; Reconfigured Router – Restored">Factory Reset &amp; Reconfigured Router – Restored</option>
+                            <option value="Confirmed Single-Device Issue – Advised Customer">Confirmed Single-Device Issue – Advised Customer</option>
+                            <option value="Linked to Active Area Outage – Customer Notified">Linked to Active Area Outage – Customer Notified</option>
+                            <option value="Escalated to Tier 2 Network Support">Escalated to Tier 2 Network Support</option>
+                            <option value="Dispatched Field Technician">Dispatched Field Technician</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3. Tech Notes & Activity Log -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-slate-900">Tech Notes &amp; Activity Log</h2>
+                        <span id="wsLogCount" class="text-xs text-slate-400 font-medium">0 entries</span>
+                    </div>
+
+                    <form id="addNoteForm" class="flex gap-2">
+                        <input id="noteInput" type="text" required placeholder="Log troubleshooting step, cable check, or customer callback note..."
+                            class="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white">
+                        <button type="submit"
+                            class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors whitespace-nowrap shadow-xs">
+                            Add Note
+                        </button>
+                    </form>
+
+                    <div id="wsActivityList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        <!-- Activity log entries rendered here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: + NEW TICKET                                                 -->
+    <!-- =================================================================== -->
+    <div id="newTicketModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Create New Support Ticket</h2>
+                    <p class="text-xs text-slate-500">Log a customer connection issue and open it in the workspace</p>
+                </div>
+                <button type="button" data-close-modal="newTicketModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="newTicketForm" class="p-5 space-y-3.5 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="ntCustomerName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name *</label>
+                        <input id="ntCustomerName" type="text" required placeholder="e.g., Jordan Alvarez"
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="ntAccountNum" class="block text-xs font-semibold text-slate-700 mb-1">Account # *</label>
+                        <input id="ntAccountNum" type="text" required placeholder="e.g., 4401928"
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="ntPhone" class="block text-xs font-semibold text-slate-700 mb-1">Callback Phone *</label>
+                        <input id="ntPhone" type="text" required placeholder="(919) 555-0148"
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label for="ntServiceType" class="block text-xs font-semibold text-slate-700 mb-1">Service Type *</label>
+                        <select id="ntServiceType" required
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Fiber">Fiber</option>
+                            <option value="Cable">Cable</option>
+                            <option value="Fixed Wireless">Fixed Wireless</option>
+                            <option value="DSL">DSL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ntPriority" class="block text-xs font-semibold text-slate-700 mb-1">Priority *</label>
+                        <select id="ntPriority" required
+                            class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="ntEquipment" class="block text-xs font-semibold text-slate-700 mb-1">Equipment (Modem/ONT &amp; Router)</label>
+                    <input id="ntEquipment" type="text" placeholder="e.g., Calix 803G ONT + TP-Link Archer"
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white">
+                </div>
+
+                <div>
+                    <label for="ntIssue" class="block text-xs font-semibold text-slate-700 mb-1">Connection Issue *</label>
+                    <select id="ntIssue" required
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="No Internet Connection (Completely Offline)">No Internet Connection (Completely Offline)</option>
+                        <option value="Slow Internet Speeds / Buffering">Slow Internet Speeds / Buffering</option>
+                        <option value="Intermittent Drops / Disconnecting">Intermittent Drops / Disconnecting</option>
+                        <option value="Wi-Fi Connected – No Internet Access">Wi-Fi Connected – No Internet Access</option>
+                        <option value="Cannot See Wi-Fi Network / Password Issue">Cannot See Wi-Fi Network / Password Issue</option>
+                        <option value="Modem / ONT Red or Flashing Light">Modem / ONT Red or Flashing Light</option>
+                        <option value="Websites Not Loading (DNS / Partial Access)">Websites Not Loading (DNS / Partial Access)</option>
+                        <option value="High Latency / Packet Loss">High Latency / Packet Loss</option>
+                        <option value="VoIP / Home Phone No Dial Tone">VoIP / Home Phone No Dial Tone</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="ntDiagnosis" class="block text-xs font-semibold text-slate-700 mb-1">Initial Diagnosis (Optional)</label>
+                    <select id="ntDiagnosis"
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="">-- Leave Blank / Diagnose Later --</option>
+                        <optgroup label="Physical &amp; Cabling">
+                            <option value="Unplugged or Loose Power Cord">Unplugged or Loose Power Cord</option>
+                            <option value="Loose / Unplugged Ethernet, Coax, or Fiber Cable">Loose / Unplugged Ethernet, Coax, or Fiber Cable</option>
+                            <option value="Ethernet Plugged into Wrong Port (LAN instead of WAN)">Ethernet Plugged into Wrong Port (LAN instead of WAN)</option>
+                            <option value="Damaged / Faulty Ethernet Cable or Power Supply">Damaged / Faulty Ethernet Cable or Power Supply</option>
+                        </optgroup>
+                        <optgroup label="Modem / ONT &amp; Line">
+                            <option value="Modem / ONT Frozen – Needs Power Cycle">Modem / ONT Frozen – Needs Power Cycle</option>
+                            <option value="Fiber Optical Loss (Red LOS / Cut or Bent Fiber)">Fiber Optical Loss (Red LOS / Cut or Bent Fiber)</option>
+                            <option value="Poor Line Signal / High Noise Levels">Poor Line Signal / High Noise Levels</option>
+                            <option value="Faulty Modem / ONT Hardware">Faulty Modem / ONT Hardware</option>
+                        </optgroup>
+                        <optgroup label="Router &amp; Wi-Fi">
+                            <option value="Router Hung / Needs Reboot">Router Hung / Needs Reboot</option>
+                            <option value="Weak Wi-Fi Signal / Distance or 2.4GHz Interference">Weak Wi-Fi Signal / Distance or 2.4GHz Interference</option>
+                            <option value="Router Misconfigured / Double NAT / Needs Reset">Router Misconfigured / Double NAT / Needs Reset</option>
+                            <option value="Wrong Wi-Fi Password or Hidden SSID">Wrong Wi-Fi Password or Hidden SSID</option>
+                            <option value="Single Customer Device Issue (Other Devices Online)">Single Customer Device Issue (Other Devices Online)</option>
+                        </optgroup>
+                        <optgroup label="Network, DNS &amp; Account">
+                            <option value="Expired DHCP Lease / IP Address Conflict">Expired DHCP Lease / IP Address Conflict</option>
+                            <option value="DNS Resolution Failure">DNS Resolution Failure</option>
+                            <option value="Confirmed Area / Neighborhood Outage">Confirmed Area / Neighborhood Outage</option>
+                            <option value="Account Provisioning / Speed Profile / Billing Hold">Account Provisioning / Speed Profile / Billing Hold</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="ntDescription" class="block text-xs font-semibold text-slate-700 mb-1">Problem Description *</label>
+                    <textarea id="ntDescription" rows="3" required placeholder="Describe what lights are on, which devices are affected, and when the issue started..."
+                        class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white resize-none"></textarea>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+                    <button type="button" data-close-modal="newTicketModal"
+                        class="px-4 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">
+                        Create Ticket
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: CONFIRMATION DIALOG                                          -->
+    <!-- =================================================================== -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 space-y-4">
+            <div>
+                <h3 id="confirmTitle" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+                <p id="confirmMessage" class="mt-1 text-xs text-slate-500 leading-relaxed">Are you sure?</p>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button id="btnConfirmCancel" type="button"
+                    class="px-3.5 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">
+                    Cancel
+                </button>
+                <button id="btnConfirmOk" type="button"
+                    class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =================================================================== -->
+    <!-- APPLICATION JAVASCRIPT                                              -->
+    <!-- =================================================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'tier1_helpdesk_tickets_v1';
+
+            // ---------------------------------------------------------------
+            // Recommended Next Step Tips Mapped to Each Diagnosis
+            // ---------------------------------------------------------------
+            const DIAGNOSIS_TIPS = {
+                'Unplugged or Loose Power Cord':
+                    'Have the customer verify the power cord is firmly seated at both the device and wall outlet. Test the outlet with a lamp or check for a tripped GFCI/power strip.',
+                'Loose / Unplugged Ethernet, Coax, or Fiber Cable':
+                    'Have the customer unplug and firmly re-seat the Ethernet, coax, or green fiber jumper until it clicks. Verify the link/broadband light turns solid.',
+                'Ethernet Plugged into Wrong Port (LAN instead of WAN)':
+                    'Have the customer move the Ethernet cable from the modem/ONT into the router\'s dedicated WAN/Internet port (usually yellow or blue), then reboot the router.',
+                'Damaged / Faulty Ethernet Cable or Power Supply':
+                    'Swap the Ethernet patch cord with a known-good Cat5e/Cat6 cable or test a spare power adapter. If the ISP-owned power supply is dead, dispatch a replacement.',
+                'Modem / ONT Frozen – Needs Power Cycle':
+                    'Guide the customer through a full 2-minute power cycle: unplug modem/ONT and router, wait 2 minutes, power on modem/ONT first until online, then power on router.',
+                'Fiber Optical Loss (Red LOS / Cut or Bent Fiber)':
+                    'Check for recent yard work or bent fiber jumpers. If the green APC jumper is seated and Red LOS remains, escalate to Field Dispatch for an optical drop repair.',
+                'Poor Line Signal / High Noise Levels':
+                    'Check for loose coax splitters or weather interference on fixed wireless. Log signal readings and escalate to Tier 2 or Field Dispatch if levels stay out of spec.',
+                'Faulty Modem / ONT Hardware':
+                    'If the device fails to boot, shows persistent hardware alarm LEDs, or drops Ethernet after a power cycle, schedule a Field Tech or hardware swap.',
+                'Router Hung / Needs Reboot':
+                    'Unplug the router power for 60 seconds and plug back in. Confirm Wi-Fi SSID broadcasts and devices pull a valid IP address.',
+                'Weak Wi-Fi Signal / Distance or 2.4GHz Interference':
+                    'Verify speeds near the router first, then move the device to the 5GHz network or change the 2.4GHz channel (1, 6, or 11). Recommend relocating the router out of closets.',
+                'Router Misconfigured / Double NAT / Needs Reset':
+                    'Check if two routers are daisy-chained (enable Bridge Mode on one) or perform a 10-second factory reset and reconfigure the WAN port for Automatic DHCP.',
+                'Wrong Wi-Fi Password or Hidden SSID':
+                    'Verify the Wi-Fi passphrase on the router sticker or managed portal. Have the customer "Forget Network" on their device and reconnect carefully.',
+                'Single Customer Device Issue (Other Devices Online)':
+                    'Confirm other devices browse normally. Have the customer toggle Airplane Mode, reboot the affected device, or forget and rejoin the Wi-Fi network.',
+                'Expired DHCP Lease / IP Address Conflict':
+                    'Release/refresh the DHCP lease from the provisioning portal (or power-cycle ONT + router for 2 minutes) so the new router MAC pulls a fresh WAN IP.',
+                'DNS Resolution Failure':
+                    'Test pinging 8.8.8.8 vs google.com. If IP responds but websites fail, flush DNS or set primary/secondary DNS to 8.8.8.8 and 1.1.1.1 on the router or PC.',
+                'Confirmed Area / Neighborhood Outage':
+                    'Do not reboot customer equipment repeatedly. Link the ticket to the master outage, provide the current ETR if available, and set status to Escalated / Dispatch.',
+                'Account Provisioning / Speed Profile / Billing Hold':
+                    'Verify account status in billing/ACS. Re-push the speed profile or transfer the customer to Billing if the account is on a walled-garden hold.'
+            };
+
+            // ---------------------------------------------------------------
+            // 6 Realistic Starter Tickets
+            // ---------------------------------------------------------------
+            function getStarterTickets() {
+                return [
+                    {
+                        id: 'TKT-101',
+                        customerName: 'Margaret Holloway',
+                        accountNum: '8820419',
+                        phone: '(919) 555-0182',
+                        serviceType: 'Fiber',
+                        equipment: 'Calix 803G ONT + GigaSpire u6',
+                        priority: 'Urgent',
+                        status: 'Open',
+                        issue: 'Modem / ONT Red or Flashing Light',
+                        diagnosis: 'Fiber Optical Loss (Red LOS / Cut or Bent Fiber)',
+                        resolution: '',
+                        description: 'Customer reports internet went completely offline 20 minutes ago right after landscapers were digging near the side of the house. The ONT now has a solid Red LOS light.',
+                        createdAt: 'Today, 9:12 AM',
+                        notes: [
+                            { time: '9:12 AM', text: 'Ticket opened from incoming support call. Customer verified solid Red LOS on ONT.' }
+                        ]
+                    },
+                    {
+                        id: 'TKT-102',
+                        customerName: 'Derek Kowalski',
+                        accountNum: '7741092',
+                        phone: '(828) 555-0144',
+                        serviceType: 'Fiber',
+                        equipment: 'Calix GigaSpire BLAST u6.1',
+                        priority: 'Medium',
+                        status: 'In Progress',
+                        issue: 'Slow Internet Speeds / Buffering',
+                        diagnosis: 'Weak Wi-Fi Signal / Distance or 2.4GHz Interference',
+                        resolution: '',
+                        description: 'Customer pays for 500 Mbps fiber but only sees 32 Mbps on his upstairs laptop. Router is tucked inside a downstairs closet and laptop is connected to the 2.4GHz band.',
+                        createdAt: 'Today, 9:40 AM',
+                        notes: [
+                            { time: '9:40 AM', text: 'Ticket opened. Wired speed test at router is 490 Mbps; issue isolated to upstairs Wi-Fi.' }
+                        ]
+                    },
+                    {
+                        id: 'TKT-103',
+                        customerName: 'Brenda Pittman',
+                        accountNum: '6612098',
+                        phone: '(336) 555-0167',
+                        serviceType: 'Cable',
+                        equipment: 'Arris SB8200 Modem + Netgear Nighthawk',
+                        priority: 'High',
+                        status: 'Open',
+                        issue: 'Wi-Fi Connected – No Internet Access',
+                        diagnosis: '',
+                        resolution: '',
+                        description: 'Phones and laptops connect to home Wi-Fi with full bars, but every device says "Connected, No Internet". Modem has solid green lights.',
+                        createdAt: 'Today, 10:05 AM',
+                        notes: [
+                            { time: '10:05 AM', text: 'Incoming call logged. Ready for Tier 1 troubleshooting (check WAN link & DHCP lease).' }
+                        ]
+                    },
+                    {
+                        id: 'TKT-104',
+                        customerName: 'Marcus Chen',
+                        accountNum: '5519203',
+                        phone: '(252) 555-0199',
+                        serviceType: 'Fixed Wireless',
+                        equipment: 'Cambium ePMP Dish + TP-Link Archer',
+                        priority: 'High',
+                        status: 'Open',
+                        issue: 'Intermittent Drops / Disconnecting',
+                        diagnosis: 'Poor Line Signal / High Noise Levels',
+                        resolution: '',
+                        description: 'Zoom and Teams work calls freeze and drop for 15-30 seconds every 10 minutes since last night\'s windstorm.',
+                        createdAt: 'Today, 10:28 AM',
+                        notes: [
+                            { time: '10:28 AM', text: 'Ticket opened. Customer noted heavy wind overnight; roof dish may be slightly misaligned.' }
+                        ]
+                    },
+                    {
+                        id: 'TKT-105',
+                        customerName: 'Thomas Gallagher',
+                        accountNum: '3308411',
+                        phone: '(336) 555-0123',
+                        serviceType: 'DSL',
+                        equipment: 'Actiontec C1900A Gateway',
+                        priority: 'Medium',
+                        status: 'Waiting on Customer',
+                        issue: 'Websites Not Loading (DNS / Partial Access)',
+                        diagnosis: 'DNS Resolution Failure',
+                        resolution: '',
+                        description: 'Browser shows "DNS_PROBE_FINISHED_NXDOMAIN" on most websites, though customer can still receive messages on his phone app.',
+                        createdAt: 'Today, 10:50 AM',
+                        notes: [
+                            { time: '10:50 AM', text: 'Ticket opened. Advised customer to test setting DNS to 8.8.8.8 / 1.1.1.1.' }
+                        ]
+                    },
+                    {
+                        id: 'TKT-106',
+                        customerName: 'Kevin Patel',
+                        accountNum: '9104822',
+                        phone: '(919) 555-0155',
+                        serviceType: 'Fiber',
+                        equipment: 'Adtran ONT + New TP-Link AX5400',
+                        priority: 'Low',
+                        status: 'Open',
+                        issue: 'No Internet Connection (Completely Offline)',
+                        diagnosis: 'Ethernet Plugged into Wrong Port (LAN instead of WAN)',
+                        resolution: '',
+                        description: 'Customer bought a new TP-Link router today and plugged the cable from the wall ONT into LAN Port 1 instead of the blue Internet/WAN port.',
+                        createdAt: 'Today, 11:15 AM',
+                        notes: [
+                            { time: '11:15 AM', text: 'Ticket opened. Customer calling for new router setup assistance.' }
+                        ]
+                    }
+                ];
+            }
+
+            // ---------------------------------------------------------------
+            // State & Persistence
+            // ---------------------------------------------------------------
+            let tickets = [];
+            let selectedTicketId = null;
+            let pendingConfirmFn = null;
+
+            function loadTickets() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            tickets = parsed;
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error('Failed to read localStorage:', err);
+                }
+                tickets = getStarterTickets();
+                saveTickets();
+            }
+
+            function saveTickets() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+                } catch (err) {
+                    console.error('Failed to save to localStorage:', err);
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Utilities
+            // ---------------------------------------------------------------
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function nowTimeString() {
+                return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            }
+
+            function generateNextId() {
+                let max = 100;
+                tickets.forEach(t => {
+                    const match = String(t.id).match(/(\d+)$/);
+                    if (match) {
+                        const num = parseInt(match[1], 10);
+                        if (num > max) max = num;
+                    }
+                });
+                return `TKT-${max + 1}`;
+            }
+
+            function getPriorityBadgeClass(priority) {
+                switch (priority) {
+                    case 'Urgent': return 'bg-rose-600 text-white';
+                    case 'High': return 'bg-orange-100 text-orange-800';
+                    case 'Medium': return 'bg-sky-100 text-sky-800';
+                    default: return 'bg-slate-100 text-slate-600';
+                }
+            }
+
+            function getStatusBadgeClass(status) {
+                switch (status) {
+                    case 'Open': return 'bg-blue-50 text-blue-700 border-blue-200';
+                    case 'In Progress': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                    case 'Waiting on Customer': return 'bg-amber-50 text-amber-800 border-amber-200';
+                    case 'Escalated / Dispatch': return 'bg-rose-50 text-rose-700 border-rose-200';
+                    case 'Resolved': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    default: return 'bg-slate-100 text-slate-700 border-slate-200';
+                }
+            }
+
+            function showToast(message) {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = 'pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-all duration-300 translate-y-2 opacity-0';
+                toast.innerHTML = `
+                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>${escapeHtml(message)}</span>
+                `;
+                container.appendChild(toast);
+                requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 2400);
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+
+            function openConfirm(title, message, onConfirm) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = message;
+                pendingConfirmFn = onConfirm;
+                openModal('confirmModal');
+            }
+
+            // ---------------------------------------------------------------
+            // Rendering: Header Counters, Left Queue, Right Workspace
+            // ---------------------------------------------------------------
+            function updateCounters() {
+                const open = tickets.filter(t => t.status === 'Open').length;
+                const inProg = tickets.filter(t => t.status === 'In Progress').length;
+                const esc = tickets.filter(t => t.status === 'Escalated / Dispatch').length;
+                const res = tickets.filter(t => t.status === 'Resolved').length;
+
+                document.getElementById('countOpen').textContent = open;
+                document.getElementById('countInProgress').textContent = inProg;
+                document.getElementById('countEscalated').textContent = esc;
+                document.getElementById('countResolved').textContent = res;
+
+                document.getElementById('countOpenMob').textContent = open;
+                document.getElementById('countInProgressMob').textContent = inProg;
+                document.getElementById('countEscalatedMob').textContent = esc;
+                document.getElementById('countResolvedMob').textContent = res;
+            }
+
+            function getFilteredTickets() {
+                const q = document.getElementById('searchInput').value.trim().toLowerCase();
+                const statusF = document.getElementById('filterStatus').value;
+                const prioF = document.getElementById('filterPriority').value;
+
+                return tickets.filter(t => {
+                    if (statusF !== 'All' && t.status !== statusF) return false;
+                    if (prioF !== 'All' && t.priority !== prioF) return false;
+                    if (q) {
+                        const hay = `${t.id} ${t.customerName} ${t.accountNum} ${t.issue} ${t.diagnosis || ''} ${t.serviceType}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            function renderQueue() {
+                const listEl = document.getElementById('ticketList');
+                const emptyEl = document.getElementById('emptyQueueState');
+                const filtered = getFilteredTickets();
+
+                document.getElementById('queueCountLabel').textContent = `${filtered.length} ${filtered.length === 1 ? 'ticket' : 'tickets'}`;
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = '';
+                    emptyEl.classList.remove('hidden');
+                    return;
+                }
+                emptyEl.classList.add('hidden');
+
+                listEl.innerHTML = filtered.map(t => {
+                    const isSelected = t.id === selectedTicketId;
+                    const prioCls = getPriorityBadgeClass(t.priority);
+                    const statusCls = getStatusBadgeClass(t.status);
+
+                    return `
+                        <button type="button" data-select-ticket="${escapeHtml(t.id)}"
+                            class="w-full text-left p-3.5 transition-colors hover:bg-slate-50 focus:outline-none ${isSelected ? 'bg-indigo-50/80 border-l-4 border-l-indigo-600' : 'border-l-4 border-l-transparent'}">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-mono text-xs font-bold text-indigo-700">${escapeHtml(t.id)}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${prioCls}">${escapeHtml(t.priority)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${statusCls}">${escapeHtml(t.status)}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-2">
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(t.customerName)}</p>
+                                <span class="text-[11px] font-mono text-slate-400 shrink-0">#${escapeHtml(t.accountNum)}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1 line-clamp-1">${escapeHtml(t.issue)}</p>
+                            ${t.diagnosis
+                                ? `<div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200/80 text-[11px] font-medium text-emerald-800 max-w-full">
+                                        <span class="truncate">Dx: ${escapeHtml(t.diagnosis)}</span>
+                                   </div>`
+                                : `<p class="mt-1.5 text-[11px] text-slate-400 italic">No diagnosis selected yet</p>`}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function renderRecommendedTip(diagnosis) {
+                const banner = document.getElementById('recommendedTipBanner');
+                const textEl = document.getElementById('recommendedTipText');
+                if (diagnosis && DIAGNOSIS_TIPS[diagnosis]) {
+                    textEl.textContent = DIAGNOSIS_TIPS[diagnosis];
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            function renderWorkspace() {
+                const emptyEl = document.getElementById('workspaceEmpty');
+                const contentEl = document.getElementById('workspaceContent');
+                const ticket = tickets.find(t => t.id === selectedTicketId);
+
+                if (!ticket) {
+                    emptyEl.classList.remove('hidden');
+                    contentEl.classList.add('hidden');
+                    return;
+                }
+
+                emptyEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+
+                document.getElementById('wsTicketId').textContent = ticket.id;
+                document.getElementById('wsCreatedAt').textContent = ticket.createdAt || 'Just now';
+                document.getElementById('wsStatus').value = ticket.status;
+                document.getElementById('wsPriority').value = ticket.priority;
+
+                document.getElementById('wsCustomerName').textContent = ticket.customerName;
+                document.getElementById('wsAccountNum').textContent = `#${ticket.accountNum}`;
+                document.getElementById('wsPhone').textContent = ticket.phone;
+                document.getElementById('wsServiceType').textContent = ticket.serviceType;
+                document.getElementById('wsEquipment').textContent = ticket.equipment || 'Not listed';
+                document.getElementById('wsDescription').textContent = ticket.description;
+
+                document.getElementById('wsIssue').value = ticket.issue;
+                document.getElementById('wsDiagnosis').value = ticket.diagnosis || '';
+                document.getElementById('wsResolution').value = ticket.resolution || '';
+                renderRecommendedTip(ticket.diagnosis);
+
+                // Activity Log (newest first)
+                const notes = Array.isArray(ticket.notes) ? [...ticket.notes].reverse() : [];
+                document.getElementById('wsLogCount').textContent = `${notes.length} ${notes.length === 1 ? 'entry' : 'entries'}`;
+                document.getElementById('wsActivityList').innerHTML = notes.length === 0
+                    ? `<p class="text-xs text-slate-400 italic">No notes logged yet.</p>`
+                    : notes.map(n => `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs flex items-start justify-between gap-3">
+                            <p class="text-slate-700 leading-relaxed">${escapeHtml(n.text)}</p>
+                            <span class="text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">${escapeHtml(n.time)}</span>
+                        </div>
+                    `).join('');
+            }
+
+            function renderAll() {
+                updateCounters();
+                renderQueue();
+                renderWorkspace();
+            }
+
+            // ---------------------------------------------------------------
+            // Ticket Mutation Helper
+            // ---------------------------------------------------------------
+            function updateActiveTicket(patch, logMessage) {
+                const ticket = tickets.find(t => t.id === selectedTicketId);
+                if (!ticket) return;
+
+                Object.assign(ticket, patch);
+                if (logMessage) {
+                    if (!Array.isArray(ticket.notes)) ticket.notes = [];
+                    ticket.notes.push({ time: nowTimeString(), text: logMessage });
+                }
+                saveTickets();
+                renderAll();
+            }
+
+            // ---------------------------------------------------------------
+            // Event Listeners
+            // ---------------------------------------------------------------
+            // Queue Selection
+            document.getElementById('ticketList').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-select-ticket]');
+                if (!btn) return;
+                selectedTicketId = btn.getAttribute('data-select-ticket');
+                renderAll();
+            });
+
+            // Search & Filters
+            document.getElementById('searchInput').addEventListener('input', renderQueue);
+            document.getElementById('filterStatus').addEventListener('change', renderQueue);
+            document.getElementById('filterPriority').addEventListener('change', renderQueue);
+
+            // Workspace Dropdowns (Auto-save + Log)
+            document.getElementById('wsStatus').addEventListener('change', (e) => {
+                updateActiveTicket({ status: e.target.value }, `Status changed to "${e.target.value}"`);
+                showToast(`Status updated to ${e.target.value}`);
+            });
+
+            document.getElementById('wsPriority').addEventListener('change', (e) => {
+                updateActiveTicket({ priority: e.target.value }, `Priority changed to "${e.target.value}"`);
+                showToast(`Priority updated to ${e.target.value}`);
+            });
+
+            document.getElementById('wsIssue').addEventListener('change', (e) => {
+                updateActiveTicket({ issue: e.target.value }, `Connection Issue updated to "${e.target.value}"`);
+                showToast('Connection issue updated');
+            });
+
+            document.getElementById('wsDiagnosis').addEventListener('change', (e) => {
+                const val = e.target.value;
+                updateActiveTicket(
+                    { diagnosis: val },
+                    val ? `Diagnosis set to "${val}"` : 'Diagnosis cleared'
+                );
+                showToast(val ? 'Diagnosis saved' : 'Diagnosis cleared');
+            });
+
+            document.getElementById('wsResolution').addEventListener('change', (e) => {
+                const val = e.target.value;
+                updateActiveTicket(
+                    { resolution: val },
+                    val ? `Fix / Resolution applied: "${val}"` : 'Fix / Resolution cleared'
+                );
+                showToast(val ? 'Resolution saved' : 'Resolution cleared');
+            });
+
+            // Quick Action Buttons
+            document.getElementById('btnQuickInProgress').addEventListener('click', () => {
+                updateActiveTicket({ status: 'In Progress' }, 'Quick action: Marked ticket In Progress');
+                showToast('Marked In Progress');
+            });
+
+            document.getElementById('btnQuickResolved').addEventListener('click', () => {
+                updateActiveTicket({ status: 'Resolved' }, 'Quick action: Marked ticket Resolved');
+                showToast('Ticket marked Resolved');
+            });
+
+            document.getElementById('btnQuickEscalate').addEventListener('click', () => {
+                updateActiveTicket({ status: 'Escalated / Dispatch' }, 'Quick action: Escalated / Dispatched ticket');
+                showToast('Ticket escalated / dispatched');
+            });
+
+            document.getElementById('btnDeleteTicket').addEventListener('click', () => {
+                const ticket = tickets.find(t => t.id === selectedTicketId);
+                if (!ticket) return;
+                openConfirm(
+                    `Delete ${ticket.id}?`,
+                    `Are you sure you want to permanently delete the ticket for ${ticket.customerName}?`,
+                    () => {
+                        tickets = tickets.filter(t => t.id !== ticket.id);
+                        selectedTicketId = tickets.length > 0 ? tickets[0].id : null;
+                        saveTickets();
+                        renderAll();
+                        showToast(`Deleted ${ticket.id}`);
+                    }
+                );
+            });
+
+            // Add Tech Note
+            document.getElementById('addNoteForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('noteInput');
+                const text = input.value.trim();
+                if (!text) return;
+                input.value = '';
+                updateActiveTicket({}, `Tech Note: ${text}`);
+                showToast('Note added');
+            });
+
+            // New Ticket Modal
+            document.getElementById('btnNewTicket').addEventListener('click', () => {
+                document.getElementById('newTicketForm').reset();
+                openModal('newTicketModal');
+                document.getElementById('ntCustomerName').focus();
+            });
+
+            document.getElementById('newTicketForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = generateNextId();
+                const customerName = document.getElementById('ntCustomerName').value.trim();
+                const accountNum = document.getElementById('ntAccountNum').value.trim();
+                const phone = document.getElementById('ntPhone').value.trim();
+                const serviceType = document.getElementById('ntServiceType').value;
+                const priority = document.getElementById('ntPriority').value;
+                const equipment = document.getElementById('ntEquipment').value.trim() || 'Standard ISP Equipment';
+                const issue = document.getElementById('ntIssue').value;
+                const diagnosis = document.getElementById('ntDiagnosis').value;
+                const description = document.getElementById('ntDescription').value.trim();
+
+                const newTicket = {
+                    id,
+                    customerName,
+                    accountNum,
+                    phone,
+                    serviceType,
+                    equipment,
+                    priority,
+                    status: 'Open',
+                    issue,
+                    diagnosis,
+                    resolution: '',
+                    description,
+                    createdAt: `Today, ${nowTimeString()}`,
+                    notes: [
+                        {
+                            time: nowTimeString(),
+                            text: `Ticket created for ${customerName} (#${accountNum}) — Issue: ${issue}${diagnosis ? ` | Initial Dx: ${diagnosis}` : ''}`
+                        }
+                    ]
+                };
+
+                tickets.unshift(newTicket);
+                selectedTicketId = id;
+                saveTickets();
+                closeModal('newTicketModal');
+                renderAll();
+                showToast(`Created ${id}`);
+            });
+
+            // Reset Demo Data
+            document.getElementById('btnResetDemo').addEventListener('click', () => {
+                openConfirm(
+                    'Reset Demo Data?',
+                    'This will restore the 6 starter Tier 1 support tickets and clear any custom changes.',
+                    () => {
+                        tickets = getStarterTickets();
+                        selectedTicketId = tickets[0].id;
+                        saveTickets();
+                        renderAll();
+                        showToast('Demo tickets restored');
+                    }
+                );
+            });
+
+            // Modal Close & Confirm Handlers
+            document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+            });
+
+            ['newTicketModal', 'confirmModal'].forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) closeModal(id);
+                });
+            });
+
+            document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+                pendingConfirmFn = null;
+                closeModal('confirmModal');
+            });
+
+            document.getElementById('btnConfirmOk').addEventListener('click', () => {
+                const fn = pendingConfirmFn;
+                pendingConfirmFn = null;
+                closeModal('confirmModal');
+                if (typeof fn === 'function') fn();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal('newTicketModal');
+                    closeModal('confirmModal');
+                }
+            });
+
+            // ---------------------------------------------------------------
+            // Initialize App
+            // ---------------------------------------------------------------
+            loadTickets();
+            if (tickets.length > 0) {
+                selectedTicketId = tickets[0].id;
+            }
+            renderAll();
+        })();
+    </script>
+</body>
+</html>
